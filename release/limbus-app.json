@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "sha256": "fa2e8d63fe355b20fbfb2d9815e2535e98630a2830a37b7718e8d71423e310e5",
-  "notes": "Updates now come from the release folder of your GitHub repository. Sync code between PC and phone.",
+  "version": "1.2.0",
+  "sha256": "bcf62837bfda177b8141bb96d6c47ca7fae4ab0b13e430cd02b9aca7170f3318",
+  "notes": "Whole Hub refreshed: guides, bosses, Identities, tier lists, news and tools. The Hub now updates every day.",
   "minElectron": "45.0.0"
 }

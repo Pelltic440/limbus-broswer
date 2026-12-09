@@ -325,11 +325,12 @@
           h += '<div class="slot" style="--c:' + sn.c + '"><span class="who">' + esc(sn.n) + '</span><select id="sl-' + t.id + "-" + sn.k + '" data-i="slot" data-id="' + t.id + '" data-sk="' + sn.k + '" aria-label="' + esc(sn.n) + ' Identity"><option value="">Not chosen</option>' +
             opts.map(function (i) { var tr = S.tiers[i.k]; return '<option value="' + esc(i.k) + '"' + (cur === i.k ? " selected" : "") + ">" + (owned(i.k) ? "✓ " : "") + rar(i.r) + " " + esc(i.n) + (tr && tr.tier !== "?" ? " · " + tr.tier : "") + "</option>"; }).join("") +
             '</select><button class="ord' + (pos >= 0 ? " on" : "") + '" data-a="ord" data-id="' + t.id + '" data-sk="' + sn.k + '" aria-label="Deployment order for ' + esc(sn.n) + '">' + (pos >= 0 ? pos + 1 : "–") + "</button></div>";
+          h += hook("teamEdit", [t, sn]);
         });
       } else {
         h += '<div class="members">' + (mem.length ? mem.map(function (i) { return idChip(i); }).join("") : '<span class="muted small">Empty team</span>') + "</div>";
       }
-      h += statsHtml(mem) + "</div>";
+      h += statsHtml(mem) + hook("teamCard", [t, open, mem]) + "</div>";
     });
     h += "</section>";
     h += '<section class="card"><header><h2>Recommended teams</h2><span class="muted small">Built from the averaged tier list: the best-rated Identity per Sinner for each status.</span></header>';
@@ -415,13 +416,15 @@
       (S.uid ? "Your roster, teams and tracker are saved to your Claude account and follow you to any device." : "Your roster, teams and tracker are saved in this browser only.") + " Identities loaded: " + S.ids.length + ". Tier lists loaded: " + Object.keys(S.sources).length + ".</p>" +
       '<p class="muted small" style="margin:0"><b>Moving between your PC browser and your phone:</b> press <i>Copy sync code</i> on one, send the text to yourself (for example a WhatsApp message to yourself), open this page on the other and press <i>Paste sync code</i>. It carries your roster, teams, tracker and archive. Pasting replaces what is on the device you paste into.</p>' +
       '<div class="row"><button class="btn small" data-a="export">Copy sync code</button><button class="btn small ghost" data-a="importOpen">Paste sync code</button></div><textarea id="backup" hidden aria-label="Sync code"></textarea><div class="row"><button class="btn small" id="importGo" data-a="importGo" hidden>Use this sync code</button></div></section>';
+    if (!SHELL) h += '<section class="card"><header><h2>Windows browser</h2></header><p class="muted small" style="margin:0">The Limbus Browser on your PC opens every site, link and picture inside one window, blocks ads, and keeps itself up to date from your GitHub repository (Settings, then Browser updates, inside the browser). This page is its phone version. Use the sync code above to move your roster, teams and tracker between the two.</p><div class="row"><a class="btn small ghost" href="https://github.com/Pelltic440/limbus-broswer" target="_blank" rel="noopener">Update repository</a></div></section>';
     var log = (S.meta && S.meta.changelog) || [];
     h += '<section class="card"><header><h2>What changed</h2></header>' + (log.length ? '<ul class="news">' + log.slice(0, 12).map(function (l) { return "<li><time>" + esc(fmtDate(l.d)) + "</time><p>" + esc(l.t) + "</p></li>"; }).join("") + "</ul>" : '<div class="notice">No changes logged yet.</div>') + "</section>";
     h += '<section class="card"><header><h2>About</h2></header><p class="muted small" style="margin:0">A personal fan tool for Limbus Company. Not affiliated with Project Moon. Identity data comes from the Limbus Company wiki and Limbus Deck; tier placements come from the sites listed under Tier list. Greeting lines are original fan writing, not lines from the game.</p></section></div></div>';
     return h;
   };
+  var MORE = [["archive", "Archive", "Guides, solo runs and your OC work"], ["ask", "Ask the hub", "Questions about your account and teams"], ["config", "Options", "Look, backup, improvement requests"]];
   V.more = function () {
-    return '<section class="card"><header><h2>More</h2></header><div class="links">' + [["archive", "Archive", "Guides, solo runs and your OC work"], ["ask", "Ask the hub", "Questions about your account and teams"], ["config", "Options", "Look, backup, improvement requests"]].map(function (x) {
+    return '<section class="card"><header><h2>More</h2></header><div class="links">' + MORE.map(function (x) {
       return '<a class="link" href="#' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></a>";
     }).join("") + "</div></section>";
   };
@@ -440,6 +443,7 @@
       '<div class="teamcard"><label class="check"><input type="checkbox" id="own-sheet" data-i="ownSheet" data-k="' + esc(k) + '"' + (o ? " checked" : "") + "><span>I own this Identity</span></label>" +
       (o ? '<div class="filters" style="grid-template-columns:1fr 1fr"><label class="small muted">Uptie<select id="up-sheet" data-i="uptie" data-k="' + esc(k) + '">' + ["", "I", "II", "III", "IV"].map(function (u, ix) { return '<option value="' + ix + '"' + ((o.u || 0) === ix ? " selected" : "") + ">" + (u || "Not set") + "</option>"; }).join("") + '</select></label><label class="small muted">Level<input class="field num" type="number" inputmode="numeric" id="lv-sheet" min="1" max="99" value="' + esc(o.l || "") + '" data-i="level" data-k="' + esc(k) + '"></label></div>' : "") + "</div>" +
       (rows ? '<div class="scroll-x"><table class="plain"><thead><tr><th>List</th><th>Placed</th><th>Score</th><th>Weight</th></tr></thead><tbody>' + rows + "</tbody></table></div>" : "") +
+      hook("sheet", [i]) +
       '<div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://limbuscompany.wiki.gg/index.php?search=' + encodeURIComponent(i.n + " " + sn.n) + '">Open on the wiki</a><a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + encodeURIComponent("Limbus Company " + i.n + " " + sn.n + " guide") + '">Search guides</a></div></div>';
     var sh = $("#sheet"); sh.innerHTML = h; sh.hidden = false; S.sheetKey = k;
   }
@@ -451,15 +455,16 @@
     var act = document.activeElement, keep = act && act.id && view.contains(act) ? { id: act.id, a: act.selectionStart, b: act.selectionEnd } : null;
     view.innerHTML = fn();
     if (keep) { var el = document.getElementById(keep.id); if (el) { el.focus(); try { if (keep.a != null) el.setSelectionRange(keep.a, keep.b); } catch (e) { /* not a text field */ } } }
-    document.querySelectorAll("[data-nav]").forEach(function (a) { var on = a.getAttribute("data-nav") === S.view || (a.getAttribute("data-nav") === "more" && ["archive", "ask", "config", "more"].indexOf(S.view) >= 0); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.querySelectorAll("[data-nav]").forEach(function (a) { var on = a.getAttribute("data-nav") === S.view || (a.getAttribute("data-nav") === "more" && MORE.map(function (m) { return m[0]; }).concat("more").indexOf(S.view) >= 0); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (S.view === "home") syncGo();
     if (S.sheetKey && !$("#sheet").hidden) openId(S.sheetKey);
     tick();
   }
   function renderList() { var l = $("#list"); if (!l) return render(); l.innerHTML = S.view === "tiers" ? tiersList() : idsList(); }
   function route() {
-    var h = (location.hash || "").replace(/^#/, "");
-    S.view = V[h] ? h : "home";
+    var h = (location.hash || "").replace(/^#/, ""), parts = h.split("/");
+    S.view = V[parts[0]] ? parts[0] : "home";
+    S.sub = V[parts[0]] ? parts.slice(1).join("/") : "";
     render(); window.scrollTo(0, 0);
   }
   function fmtLeft(ms) { if (ms <= 0) return "now"; var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), hr = Math.floor((m % 1440) / 60); return d ? d + "d " + hr + "h" : hr + "h " + (m % 60) + "m"; }
@@ -684,6 +689,45 @@
     setInterval(tick, 30000);
     setInterval(function () { applyTheme(); if (S.view === "home" && !document.activeElement.matches("input,textarea,select")) render(); }, 15 * 60000);
   }
-  window.LCBHub = { state: S };
+  /* ---------- extensions ----------
+     Feature files (js/x-*.js) load before this file and push a setup function into window.LCBExt.
+     Each one receives API and may add views, section tabs, actions, hooks and personal documents. */
+  var HOOKS = { teamCard: [], teamEdit: [], sheet: [] };
+  function hook(name, args) {
+    return (HOOKS[name] || []).map(function (fn) { try { return fn.apply(null, args) || ""; } catch (e) { if (window.console) console.error(e); return ""; } }).join("");
+  }
+  function subnav(base, items, cur) {
+    return '<nav class="subnav" aria-label="Parts of this section">' + items.map(function (x) {
+      return '<a href="#' + base + (x[0] ? "/" + x[0] : "") + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + esc(x[1]) + "</a>";
+    }).join("") + "</nav>";
+  }
+  var SECTIONS = {};
+  function addTab(section, sub, label, fn, pos) {
+    var t = SECTIONS[section] = SECTIONS[section] || [], item = [sub, label, fn];
+    if (pos == null || pos >= t.length) t.push(item); else t.splice(pos, 0, item);
+  }
+  function sectionView(section) {
+    return function () {
+      var tabs = SECTIONS[section] || [], cur = tabs.filter(function (t) { return t[0] === (S.sub || ""); })[0] || tabs[0];
+      if (!cur) return '<div class="notice">Nothing here yet.</div>';
+      return (tabs.length > 1 ? subnav(section, tabs, cur[0]) : "") + cur[2]();
+    };
+  }
+  var API = {
+    S: S, V: V, A: A, I: I, F: F, C: C, K: K, DEF: DEF, USER_DOCS: USER_DOCS, NAV: NAV, NAV_PHONE: NAV_PHONE, MORE: MORE, HOOKS: HOOKS, SHELL: SHELL,
+    $: $, esc: esc, clone: clone, sinner: sinner, rar: rar, owned: owned, fmtDate: fmtDate, fmtLeft: fmtLeft, toast: toast, uid: uid,
+    lsGet: lsGet, lsSet: lsSet, tierBadge: tierBadge, sinDots: sinDots, kwChips: kwChips, idChip: idChip, emptyData: emptyData,
+    saveUser: saveUser, render: render, team: team, teamMembers: teamMembers, statsHtml: statsHtml, openId: openId, closeSheet: closeSheet,
+    subnav: subnav, addTab: addTab, sectionView: sectionView,
+    addDoc: function (name, def) { if (DEF[name]) return; DEF[name] = def; USER_DOCS.push(name); S[name] = clone(def); },
+    addNav: function (key, label, desc) {
+      var ix = NAV.map(function (n) { return n[0]; }).indexOf("tracker");
+      NAV.splice(ix < 0 ? NAV.length : ix, 0, [key, label]);
+      var mx = MORE.map(function (m) { return m[0]; }).indexOf("archive");
+      MORE.splice(mx < 0 ? MORE.length : mx, 0, [key, label, desc || ""]);
+    }
+  };
+  (window.LCBExt || []).forEach(function (fn) { try { fn(API); } catch (e) { if (window.console) console.error("A hub feature failed to start", e); } });
+  window.LCBHub = { state: S, api: API };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

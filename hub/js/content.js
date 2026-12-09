@@ -175,10 +175,22 @@
     ["c7", "Canto VII", "The Dream Ending"], ["c8", "Canto VIII", "The Surrendered Witnessing"], ["c9", "Canto IX", "The Unsevering"],
     ["c10", "Canto X", "The Gaze Bearing"]
   ];
+  /* Intervallos sit between Cantos in the story, but the Tracker only has Canto ticks. An Intervallo counts as reached once the
+     Canto before it is ticked. [key, name, chapter titles, the Canto whose tick opens it] */
+  var INTERVALLOS = [
+    ["i1", "Intervallo I", "Hell’s Chicken", "c3"],
+    ["i2", "Intervallo II", "S.E.A.", "c4"],
+    ["i3", "Intervallo III", "Miracle in District 20 / Yield My Flesh to Claim Their Bones", "c5"],
+    ["i4", "Intervallo IV", "Timekilling Time / Murder on the WARP Express", "c6"],
+    ["i5", "Intervallo V", "LCB Regular Check-up / Nocturnal Sweeping", "c7"],
+    ["i6", "Intervallo VI", "Spring Cultivation", "c8"],
+    ["i7", "Intervallo VII", "Twining Threads / Mnestic Experience", "c9"]
+  ];
+  function unlockOf(k) { for (var i = 0; i < INTERVALLOS.length; i++) if (INTERVALLOS[i][0] === k) return INTERVALLOS[i][3]; return k; }
   var DAILIES = [["mod", "Turn Enkephalin into Modules"], ["thread", "3 Thread Luxcavation bonus runs"], ["exp", "EXP Luxcavation"], ["missions", "Daily missions"], ["tickets", "Spend training tickets"]];
   var WEEKLIES = [["md1", "Mirror Dungeon bonus 1"], ["md2", "Mirror Dungeon bonus 2"], ["md3", "Mirror Dungeon bonus 3"], ["wmissions", "Weekly missions"], ["mail", "Claim the weekly Lunacy mail"]];
 
   root.LCBContent = { SINNERS: SINNERS, BIRTHDAYS: BIRTHDAYS, LINES: LINES, SINS: SINS, KEYWORDS: KEYWORDS, seasonLabel: seasonLabel,
-    FACTIONS: FACTIONS, factionOf: factionOf, APPS: APPS, LIMBUS: LIMBUS, LIMBUS_MORE: LIMBUS_MORE, ENGINES: ENGINES, CANTOS: CANTOS,
+    FACTIONS: FACTIONS, factionOf: factionOf, APPS: APPS, LIMBUS: LIMBUS, LIMBUS_MORE: LIMBUS_MORE, ENGINES: ENGINES, CANTOS: CANTOS, INTERVALLOS: INTERVALLOS, unlockOf: unlockOf,
     DAILIES: DAILIES, WEEKLIES: WEEKLIES };
 })(typeof window !== "undefined" ? window : globalThis);
