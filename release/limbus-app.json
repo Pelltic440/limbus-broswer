@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "sha256": "bcf62837bfda177b8141bb96d6c47ca7fae4ab0b13e430cd02b9aca7170f3318",
-  "notes": "Whole Hub refreshed: guides, bosses, Identities, tier lists, news and tools. The Hub now updates every day.",
+  "version": "1.3.0",
+  "sha256": "a0c2ebcdef3220c23e16772d1e727fcbcd81c1dfae28bab8962127bb2e1e19c5",
+  "notes": "New Studio section: an AI that runs on your own PC for chat, scenes and images, with a Limbus helper that reads the hub's own data. Setup inside the browser walks you through it.",
   "minElectron": "45.0.0"
 }
