@@ -5,14 +5,16 @@ The browser (Windows app) downloads release/limbus-app.zip from the GitHub repos
 (main branch) and uses the hub/ folder inside it as its start page. This script rebuilds that zip with the whole
 current Hub (page, styles, every script and every data file), bumps the version, and updates the repository files.
 
-usage:  python3 pcsync.py HUBDIR REPODIR [--notes "one sentence"] [--version X.Y.Z] [--check]
+usage:  python3 pcsync.py HUBDIR REPODIR [--notes "one sentence"] [--version X.Y.Z] [--check] [--force]
 
   HUBDIR   folder with the artifact's files:  index.html (a copy of docs/index.html.txt), app.css, js/*.js, data/*.js
   REPODIR  a clone of the update repository (it has app/, hub/ and release/)
   --check  only say whether the Hub differs from what the repository already ships; change nothing
+  --force  release even if only date stamps (updatedAt / fetched) differ
 
 The last line printed tells what happened:
   UNCHANGED                      the repository already ships exactly this Hub; nothing was written
+  UNCHANGED stamps-only          only the updatedAt / fetched dates differ; nothing was written (saves repository size)
   DIFFERENT n                    (--check only) n files differ
   RELEASED x.y.z sha256 ...      new zip, json, app/hub, hub/ and app/package.json were written; commit and push them
   REFUSED reason                 something looked wrong; nothing was written (exit code 2)
@@ -56,8 +58,8 @@ def read_tree(root, subs):
 
 def validate(files):
     idx = files["index.html"].decode("utf-8", "replace")
-    if not idx.lstrip().lower().startswith("<!doctype html"):
-        refuse("index.html does not start with <!DOCTYPE html> (use docs/index.html.txt, not the served page)")
+    if not idx.startswith("<!DOCTYPE html>") or idx.lower().count("<html") != 1 or idx.lower().count("</body>") != 1:
+        refuse("index.html is not the clean page shell (use docs/index.html.txt, never the served index.html)")
     refs = re.findall(r'(?:src|href)="((?:js|data)/[^"]+|app\.css)"', idx)
     if not refs:
         refuse("index.html loads no scripts")
@@ -87,7 +89,8 @@ def validate(files):
                     open(p, "wb").write(b)
                     r = subprocess.run(["node", "--check", p], capture_output=True, text=True)
                     if r.returncode != 0:
-                        refuse("syntax error in " + name + ": " + r.stderr.strip().splitlines()[-1][:160])
+                        errs = [l for l in r.stderr.splitlines() if "Error" in l and not l.startswith("Node.js")]
+                        refuse("syntax error in " + name + ": " + (errs[0] if errs else "see node --check")[:160])
 
 
 def tree_of(folder):
@@ -99,6 +102,14 @@ def tree_of(folder):
             p = os.path.join(dp, n)
             out[os.path.relpath(p, folder).replace(os.sep, "/")] = open(p, "rb").read()
     return out
+
+
+STAMP_RE = re.compile(rb'"(updatedAt|fetched)":"[^"]*"')
+
+
+def unstamped(files):
+    """The same files with the run-date stamps blanked, so a day with no real change compares equal."""
+    return {k: (STAMP_RE.sub(rb'"\1":""', v) if k in ("data/feed.js", "data/tiersrc.js") else v) for k, v in files.items()}
 
 
 def same(a, b):
@@ -138,7 +149,6 @@ def make_zip(folder, dest):
 
 
 def main(argv):
-    args = [a for a in argv if not a.startswith("--")]
     opts = {}
     it = iter(argv)
     for a in it:
@@ -146,6 +156,8 @@ def main(argv):
             opts[a[2:]] = next(it, "")
         elif a == "--check":
             opts["check"] = True
+        elif a == "--force":
+            opts["force"] = True
     pos = []
     skip = False
     for a in argv:
@@ -191,9 +203,13 @@ def main(argv):
         if same(old, new):
             print("UNCHANGED")
             return
+        stamps_only = same(unstamped(old), unstamped(new))
         if opts.get("check"):
             changed = sum(1 for k in set(old) | set(new) if old.get(k) != new.get(k))
-            print("DIFFERENT %d" % changed)
+            print("DIFFERENT %d%s" % (changed, " stamps-only" if stamps_only else ""))
+            return
+        if stamps_only and not opts.get("force"):
+            print("UNCHANGED stamps-only")
             return
 
         ver = opts.get("version") or bump(cur_ver)
