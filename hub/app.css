@@ -398,3 +398,11 @@ h3 .sb { width: 1.2em; height: 1.2em; vertical-align: -.22em; }
 .fileb { position: relative; cursor: pointer; }
 .fileb input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .fileb:focus-within { outline: 2px solid var(--brass, #ffef23); outline-offset: 2px; }
+
+.chip .sb { width: 1.3em; height: 1.3em; margin-right: .35em; vertical-align: -.25em; }
+.tkname { font-weight: 700; margin-right: .5em; color: var(--sinner, var(--text)); }
+.msg.me .tkname { color: var(--muted); }
+.msg i { color: var(--muted); }
+#talk-q:disabled { opacity: .6; }
+.talkabout p { margin: 3px 0; font-size: .9rem; color: var(--muted); max-width: 65ch; }
+.talkabout b { font-size: .85rem; letter-spacing: .04em; }

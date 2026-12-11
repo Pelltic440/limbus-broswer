@@ -136,7 +136,7 @@
     function fail(e) { clearTimeout(waiting); setSync("error", (e && e.message) || "The data could not be reached."); }
     Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("sample")]).then(function (r) {
       S.db = r[0]; S.sample = r[2];
-      if (S.view === "ask") render();
+      if (S.view === "ask" || S.view === "talk") render();
       if (!S.db) { clearTimeout(waiting); setSync("local", "Open this page from Claude, signed in, to sync across devices."); return; }
       var idp = r[1] && typeof r[1].id === "function" ? r[1].id() : Promise.resolve(null);
       idp.then(function (id) {
@@ -188,11 +188,23 @@
   }
   function emptyData() { return '<div class="notice warn">The Identity data file did not load. Reload the page; if it stays like this, ask Claude to republish the hub.</div>'; }
 
+  /* A fresh line each time: random from the pool, skipping the ones shown most recently (kept on this device only). */
+  function freshLine(pool) {
+    var rec = lsGet("lcb.heroline.v1"); rec = Array.isArray(rec) ? rec : [];
+    var skip = rec.slice(-Math.max(1, Math.min(pool.length - 1, 12))), left = pool.filter(function (l) { return skip.indexOf(l) < 0; });
+    if (!left.length) left = pool;
+    var next = left[Math.floor(Math.random() * left.length)];
+    rec.push(next); lsSet("lcb.heroline.v1", rec.slice(-30));
+    return next;
+  }
+
   /* ---------- views ---------- */
   var V = {};
   V.home = function () {
     var now = new Date(), sk = currentSinner(now), sn = sinner(sk), slot = K.daySlot(now.getHours());
-    var lines = C.LINES[sk][slot], line = S.poke || lines[now.getDate() % lines.length];
+    var lines = C.LINES[sk][slot], hk = sk + "|" + slot;
+    if (S.heroKey !== hk) { S.heroKey = hk; S.heroLine = freshLine(lines); }
+    var line = S.poke || S.heroLine;
     var hello = { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", night: "Late hours" }[slot];
     var eng = curEngine();
     var d = S.tracker.daily.day === K.gameDay(now) ? S.tracker.daily.done : {};
@@ -202,7 +214,7 @@
       '<div class="name">' + sbadge(sn.k) + esc(sn.n) + "</div>" +
       '<div class="when">' + hello + ", Manager · " + esc(now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })) + "</div>" +
       '<blockquote id="line">“' + esc(line) + "”</blockquote>" +
-      '<div class="row"><button class="btn small" data-a="poke">Poke ' + esc(sn.n.split(" ")[0]) + '</button><button class="btn small ghost" data-a="nextSinner">Meet another Sinner</button>' +
+      '<div class="row"><button class="btn small" data-a="poke">Poke ' + esc(sn.n.split(" ")[0]) + '</button>' + (A.talkWith ? '<button class="btn small ghost" data-a="talkWith" data-k="' + sn.k + '">Talk with ' + esc(sn.n.split(" ")[0]) + '</button>' : "") + '<button class="btn small ghost" data-a="nextSinner">Meet another Sinner</button>' +
       (S.prefs.mode === "fixed" ? '<button class="btn small ghost" data-a="unpin">Back to daily rotation</button>' : "") + "</div></section>";
     h += '<section class="card"><form class="search" id="searchForm"><input id="q" type="search" placeholder="Search, type a web address, or ask a question" autocomplete="off" value="' + esc(S.q) + '" data-i="q" aria-label="Search">' +
       '<a class="btn primary" id="go" href="#home"' + (SHELL ? "" : ' target="_blank" rel="noopener"') + '>Go</a></form>' +
@@ -612,7 +624,7 @@
     sicClear: function (el) { delete SICON[el.getAttribute("data-k")]; lsSet("lcb.sinnericons.v1", SICON); render(); },
     open: function (el) { openId(el.getAttribute("data-k")); },
     close: closeSheet,
-    poke: function () { var sk = currentSinner(new Date()), p = C.LINES[sk].poke; var next; do { next = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && next === S.poke); S.poke = next; var l = $("#line"); if (l) l.textContent = "“" + next + "”"; },
+    poke: function () { var now = new Date(), sk = currentSinner(now), L = C.LINES[sk], next = freshLine(L.poke.concat(L[K.daySlot(now.getHours())])); S.poke = next; var l = $("#line"); if (l) l.textContent = "“" + next + "”"; },
     nextSinner: function () { var keys = C.SINNERS.map(function (s) { return s.k; }), ix = keys.indexOf(currentSinner(new Date())); S.prefs.mode = "fixed"; S.prefs.fixed = keys[(ix + 1) % keys.length]; S.poke = null; saveUser("prefs"); applyTheme(); render(); },
     unpin: function () { S.prefs.mode = "rotate"; S.prefs.fixed = ""; S.poke = null; saveUser("prefs"); applyTheme(); render(); },
     engine: function (el) { S.prefs.engine = el.getAttribute("data-k"); S.prefs.engineSet = 1; saveUser("prefs"); render(); var q = $("#q"); if (q) q.focus(); },
