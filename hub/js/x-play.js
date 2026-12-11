@@ -121,7 +121,7 @@
     function tkChip(i, t) {
       var sn = api.sinner(i.sk), tr = X.tk.cmp && S.tiers[i.k], sel = X.tk.sel === i.k;
       return '<button class="tkchip' + (sel ? " sel" : "") + (api.owned(i.k) ? " owned" : "") + '" data-a="tkPick" data-k="' + esc(i.k) + '" draggable="true" style="--c:' + sn.c + '" aria-pressed="' + sel + '" title="' + esc(full(i)) + '">' +
-        '<span class="who">' + esc(sn.n) + "</span><span>" + esc(i.n) + "</span>" + (tr && tr.tier !== "?" ? '<span class="badge b-' + tr.tier + '" title="Community tier">' + tr.tier + "</span>" : "") + "</button>";
+        '<span class="who">' + api.sbadge(sn.k) + esc(sn.n) + "</span><span>" + esc(i.n) + "</span>" + (tr && tr.tier !== "?" ? '<span class="badge b-' + tr.tier + '" title="Community tier">' + tr.tier + "</span>" : "") + "</button>";
     }
     function tiermaker() {
       if (!S.ids.length) return api.emptyData();
@@ -287,7 +287,7 @@
       if (W.i >= Wq.questions.length) {
         var order = C.SINNERS.map(function (s) { return s.k; }).sort(function (a, b) { return (W.pts[b] || 0) - (W.pts[a] || 0); });
         var top = order[0], second = order[1], sn = api.sinner(top), s2 = api.sinner(second);
-        return h + '<div class="hero" style="--sinner:' + sn.c + '"><div class="no">YOU ARE</div><div class="name">' + esc(sn.n) + '</div><p style="margin:4px 0 0;max-width:46ch">' + esc(Wq.results[top]) + "</p></div>" +
+        return h + '<div class="hero" style="--sinner:' + sn.c + '"><div class="no">YOU ARE</div><div class="name">' + api.sbadge(sn.k) + esc(sn.n) + '</div><p style="margin:4px 0 0;max-width:46ch">' + esc(Wq.results[top]) + "</p></div>" +
           '<p class="muted small" style="margin:0">Runner-up: <b style="color:' + s2.c + '">' + esc(s2.n) + "</b>. " + esc(Wq.results[second]) + '</p><div class="row"><button class="btn small" data-a="wsStart">Take it again</button><button class="btn small ghost" data-a="wsPin" data-k="' + top + '">Make ' + esc(sn.n) + " my Sinner on duty</button></div></section>";
       }
       var cur = Wq.questions[W.i];

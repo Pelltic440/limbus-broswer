@@ -379,3 +379,22 @@ details.card.boss > summary b { font-weight: 600; font-size: 1.02rem; }
 .ctrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .ctrow > .num { width: 22px; text-align: right; }
 .ctnum { font-size: .85rem; color: var(--muted); } .ctnum b { color: var(--text); }
+
+/* Sinner badges: an original numbered emblem, or the player's own picture (Options > Sinner pictures) */
+.sb { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 1.5em; height: 1.5em; margin-right: .45em; border: .09em solid var(--c); border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); overflow: hidden; line-height: 1; vertical-align: -.32em; font-style: normal; text-transform: none; letter-spacing: 0; }
+.sb b { font-family: var(--font-display); font-size: .6em; font-weight: 700; color: var(--c); letter-spacing: 0; }
+.sb.pic { background: var(--panel-2, #222); }
+.sb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero .name { display: flex; align-items: center; }
+.hero .name .sb { width: .78em; height: .78em; margin-right: .22em; border-width: .045em; }
+.sinhead b { display: inline-flex; align-items: center; }
+.idchip .who, .tkchip .who { display: inline-flex; align-items: center; }
+.idchip .sb, .tkchip .sb { width: 1.75em; height: 1.75em; margin-right: .45em; }
+.slot .who, .egline > .who { display: inline-flex; align-items: center; }
+.cmpids thead .who { display: flex; align-items: center; }
+.tri .sb { width: 1.5em; height: 1.5em; margin-right: .4em; vertical-align: -.28em; }
+.pill .sb { width: 1.3em; height: 1.3em; margin-right: .35em; vertical-align: -.25em; }
+h3 .sb { width: 1.2em; height: 1.2em; vertical-align: -.22em; }
+.fileb { position: relative; cursor: pointer; }
+.fileb input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.fileb:focus-within { outline: 2px solid var(--brass, #ffef23); outline-offset: 2px; }

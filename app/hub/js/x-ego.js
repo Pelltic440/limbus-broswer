@@ -42,7 +42,7 @@
     function egoChip(e, extra) {
       var sn = api.sinner(e.sk);
       return '<button class="idchip egochip' + (own(e.k) ? " owned" : "") + '" data-a="egGo" data-k="' + esc(e.k) + '" style="--c:' + sn.c + '">' +
-        '<span class="who">' + esc(sn.n) + "</span>" + rankTag(e.r) + "<span>" + esc(e.n) + "</span>" + (own(e.k) ? '<span class="own" title="You own this">✓</span>' : "") + (extra || "") + "</button>";
+        '<span class="who">' + api.sbadge(e.sk) + esc(sn.n) + "</span>" + rankTag(e.r) + "<span>" + esc(e.n) + "</span>" + (own(e.k) ? '<span class="own" title="You own this">✓</span>' : "") + (extra || "") + "</button>";
     }
     api.egoChip = egoChip;
     /* Keep only E.G.O keys this hub knows, one per rank per Sinner (used for shared team codes). */
@@ -106,12 +106,12 @@
         '<p class="muted small" style="margin:0">Costs are the Sin resources each E.G.O needs, from Limbus Deck. Everything else is from the Limbus Company wiki.</p></section>';
       h += '<section class="card"><div id="eglist">';
       if (!list.length) h += '<div class="notice">Nothing matches those filters.</div>';
-      else if (X.sort !== "sinner") h += list.map(function (e) { return '<div class="egline" style="--c:' + api.sinner(e.sk).c + '"><span class="who">' + esc(api.sinner(e.sk).n) + "</span>" + row(e) + "</div>"; }).join("");
+      else if (X.sort !== "sinner") h += list.map(function (e) { return '<div class="egline" style="--c:' + api.sinner(e.sk).c + '"><span class="who">' + api.sbadge(e.sk) + esc(api.sinner(e.sk).n) + "</span>" + row(e) + "</div>"; }).join("");
       else C.SINNERS.forEach(function (sn) {
         var l = list.filter(function (e) { return e.sk === sn.k; });
         if (!l.length) return;
         l.sort(function (a, b) { return RANKS.indexOf(a.r) - RANKS.indexOf(b.r) || (a.rel < b.rel ? -1 : 1); });
-        h += '<div class="sinhead" style="--c:' + sn.c + '"><b>' + esc(sn.n) + '</b><span class="muted small num">' + l.filter(function (e) { return own(e.k); }).length + " / " + l.length + "</span></div>" + l.map(row).join("");
+        h += '<div class="sinhead" style="--c:' + sn.c + '"><b>' + api.sbadge(sn.k) + esc(sn.n) + '</b><span class="muted small num">' + l.filter(function (e) { return own(e.k); }).length + " / " + l.length + "</span></div>" + l.map(row).join("");
       });
       return h + "</div></section>";
     }
@@ -157,7 +157,7 @@
     api.HOOKS.sheet.push(function (i) {
       var l = ALL.filter(function (e) { return e.sk === i.sk; }).sort(function (a, b) { return RANKS.indexOf(a.r) - RANKS.indexOf(b.r); });
       if (!l.length) return "";
-      return '<div><h3>' + esc(api.sinner(i.sk).n) + "'s E.G.O</h3>" + '<div class="members" style="margin-top:6px">' + l.map(function (e) { return egoChip(e, costHtml(e.c)); }).join("") + "</div></div>";
+      return '<div><h3>' + api.sbadge(i.sk) + esc(api.sinner(i.sk).n) + "'s E.G.O</h3>" + '<div class="members" style="margin-top:6px">' + l.map(function (e) { return egoChip(e, costHtml(e.c)); }).join("") + "</div></div>";
     });
 
     /* ---------- E.G.O in teams ---------- */

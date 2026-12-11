@@ -51,7 +51,7 @@
       var sc = (window.LCBData && window.LCBData.schema && window.LCBData.schema.costs) || {};
       h += '<section class="card"><div class="scroll-x"><table class="plain cmpids"><thead><tr><th></th>' + ids.map(function (i) {
         var sn = api.sinner(i.sk);
-        return '<th style="--c:' + sn.c + '"><span class="who">' + esc(sn.n) + '</span><button class="linkbtn" data-a="open" data-k="' + esc(i.k) + '">' + esc(i.n) + '</button><button class="btn small ghost" data-a="cmpDel" data-k="' + esc(i.k) + '" aria-label="Remove ' + esc(i.n) + '">Remove</button></th>';
+        return '<th style="--c:' + sn.c + '"><span class="who">' + api.sbadge(sn.k) + esc(sn.n) + '</span><button class="linkbtn" data-a="open" data-k="' + esc(i.k) + '">' + esc(i.n) + '</button><button class="btn small ghost" data-a="cmpDel" data-k="' + esc(i.k) + '" aria-label="Remove ' + esc(i.n) + '">Remove</button></th>';
       }).join("") + "</tr></thead><tbody>" +
         row("Rarity", ids.map(function (i) { return rarity(i.r); })) +
         row("Tier", ids.map(function (i) { return api.tierBadge(i.k) + (S.tiers[i.k] && S.tiers[i.k].score != null ? ' <span class="muted small num">' + S.tiers[i.k].score + "</span>" : ""); }), tiers) +

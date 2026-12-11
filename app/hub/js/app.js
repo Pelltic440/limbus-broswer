@@ -33,6 +33,17 @@
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage is optional */ } }
   function merge(def, data) { var o = clone(def); Object.keys(data || {}).forEach(function (k) { o[k] = data[k]; }); return o; }
   function sinner(k) { for (var i = 0; i < C.SINNERS.length; i++) if (C.SINNERS[i].k === k) return C.SINNERS[i]; return C.SINNERS[0]; }
+  /* Sinner badges. The default is an original emblem: a ring in the Sinner's colour holding their number. The player can put a
+     picture of their own on any Sinner under Options. Pictures stay in this browser (lcb.sinnericons.v1): they are not synced and
+     not part of the update, and no official artwork is shipped. An unknown key gives no badge. */
+  var SICON = (function () { var o = null; try { o = JSON.parse(localStorage.getItem("lcb.sinnericons.v1")); } catch (e) { o = null; } return o && typeof o === "object" ? o : {}; })();
+  var PICOK = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+  function sbadge(k) {
+    var sn = null; for (var i = 0; i < C.SINNERS.length; i++) if (C.SINNERS[i].k === k) sn = C.SINNERS[i];
+    if (!sn) return "";
+    var pic = typeof SICON[k] === "string" && PICOK.test(SICON[k]) ? SICON[k] : "";
+    return '<span class="sb' + (pic ? " pic" : "") + '" style="--c:' + sn.c + '" aria-hidden="true">' + (pic ? '<img alt="" src="' + pic + '">' : "<b>" + (sn.no < 10 ? "0" : "") + sn.no + "</b>") + "</span>";
+  }
   function rar(r) { return r === 3 ? "000" : r === 2 ? "00" : "0"; }
   function owned(k) { return !!(S.roster.ids && S.roster.ids[k]); }
   function fmtDate(d) { try { return new Date(d + (d.length === 10 ? "T12:00:00" : "")).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } }
@@ -148,7 +159,7 @@
   function idChip(i, extra) {
     var sn = sinner(i.sk), t = S.tiers[i.k];
     return '<button class="idchip' + (owned(i.k) ? " owned" : "") + '" data-a="open" data-k="' + esc(i.k) + '" style="--c:' + sn.c + '">' +
-      '<span class="who">' + esc(sn.n) + "</span><span>" + esc(i.n) + "</span>" +
+      '<span class="who">' + sbadge(sn.k) + esc(sn.n) + "</span><span>" + esc(i.n) + "</span>" +
       (owned(i.k) ? '<span class="own" title="You own this">✓</span>' : "") + (t && t.n <= 1 ? '<span class="thin" title="Rated by one list only">•</span>' : "") + (extra || "") + "</button>";
   }
   function passes(i) {
@@ -188,7 +199,7 @@
     var ev = S.meta && S.meta.event;
     var h = '<section class="hero" style="--sinner:' + sn.c + '"><div class="bignum" aria-hidden="true">' + (sn.no < 10 ? "0" : "") + sn.no + "</div>" +
       '<div class="no">SINNER NO. ' + (sn.no < 10 ? "0" : "") + sn.no + (S.prefs.mode === "fixed" ? " · PINNED" : " · TODAY") + "</div>" +
-      '<div class="name">' + esc(sn.n) + "</div>" +
+      '<div class="name">' + sbadge(sn.k) + esc(sn.n) + "</div>" +
       '<div class="when">' + hello + ", Manager · " + esc(now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })) + "</div>" +
       '<blockquote id="line">“' + esc(line) + "”</blockquote>" +
       '<div class="row"><button class="btn small" data-a="poke">Poke ' + esc(sn.n.split(" ")[0]) + '</button><button class="btn small ghost" data-a="nextSinner">Meet another Sinner</button>' +
@@ -288,7 +299,7 @@
       if (!list.length) return;
       list.sort(function (a, b) { return b.r - a.r || (a.rel < b.rel ? 1 : -1); });
       var mine = list.filter(function (i) { return owned(i.k); }).length;
-      out += '<div class="sinhead" style="--c:' + sn.c + '"><b>' + esc(sn.n) + '</b><span class="muted small num">' + mine + " / " + list.length + "</span></div>" + list.map(function (i) {
+      out += '<div class="sinhead" style="--c:' + sn.c + '"><b>' + sbadge(sn.k) + esc(sn.n) + '</b><span class="muted small num">' + mine + " / " + list.length + "</span></div>" + list.map(function (i) {
         var o = S.roster.ids[i.k];
         return '<div class="idrow"><button class="own-toggle" data-a="own" data-k="' + esc(i.k) + '" aria-pressed="' + !!o + '" aria-label="' + (o ? "Owned" : "Not owned") + ": " + esc(i.n) + '">' + (o ? "✓" : "") + "</button>" +
           '<button class="main" data-a="open" data-k="' + esc(i.k) + '"><b>' + esc(i.n) + '</b><span class="meta"><span class="rar">' + rar(i.r) + "</span>" + sinDots(i) + kwChips(i) +
@@ -322,7 +333,7 @@
         C.SINNERS.forEach(function (sn) {
           var cur = (t.slots || {})[sn.k] || "", pos = (t.order || []).indexOf(sn.k);
           var opts = S.ids.filter(function (i) { return i.sk === sn.k; }).sort(function (a, b) { return (owned(b.k) - owned(a.k)) || (((S.tiers[b.k] || {}).score || 0) - ((S.tiers[a.k] || {}).score || 0)); });
-          h += '<div class="slot" style="--c:' + sn.c + '"><span class="who">' + esc(sn.n) + '</span><select id="sl-' + t.id + "-" + sn.k + '" data-i="slot" data-id="' + t.id + '" data-sk="' + sn.k + '" aria-label="' + esc(sn.n) + ' Identity"><option value="">Not chosen</option>' +
+          h += '<div class="slot" style="--c:' + sn.c + '"><span class="who">' + sbadge(sn.k) + esc(sn.n) + '</span><select id="sl-' + t.id + "-" + sn.k + '" data-i="slot" data-id="' + t.id + '" data-sk="' + sn.k + '" aria-label="' + esc(sn.n) + ' Identity"><option value="">Not chosen</option>' +
             opts.map(function (i) { var tr = S.tiers[i.k]; return '<option value="' + esc(i.k) + '"' + (cur === i.k ? " selected" : "") + ">" + (owned(i.k) ? "✓ " : "") + rar(i.r) + " " + esc(i.n) + (tr && tr.tier !== "?" ? " · " + tr.tier : "") + "</option>"; }).join("") +
             '</select><button class="ord' + (pos >= 0 ? " on" : "") + '" data-a="ord" data-id="' + t.id + '" data-sk="' + sn.k + '" aria-label="Deployment order for ' + esc(sn.n) + '">' + (pos >= 0 ? pos + 1 : "–") + "</button></div>";
           h += hook("teamEdit", [t, sn]);
@@ -364,14 +375,14 @@
     if (S.ids.length) {
       h += '<section class="card"><header><h2>Collection by Sinner</h2></header>' + C.SINNERS.map(function (sn) {
         var list = S.ids.filter(function (i) { return i.sk === sn.k; }), mine = list.filter(function (i) { return owned(i.k); }).length;
-        return '<div class="row" style="flex-wrap:nowrap"><span style="width:104px;color:' + sn.c + ';font-family:var(--font-display);text-transform:uppercase;font-size:.82rem">' + esc(sn.n) + '</span><div class="bar" style="flex:1"><i style="width:' + (mine / list.length * 100) + "%;background:" + sn.c + '"></i></div><span class="num small muted" style="width:52px;text-align:right">' + mine + "/" + list.length + "</span></div>";
+        return '<div class="row" style="flex-wrap:nowrap"><span style="width:136px;color:' + sn.c + ';font-family:var(--font-display);text-transform:uppercase;font-size:.82rem">' + sbadge(sn.k) + esc(sn.n) + '</span><div class="bar" style="flex:1"><i style="width:' + (mine / list.length * 100) + "%;background:" + sn.c + '"></i></div><span class="num small muted" style="width:52px;text-align:right">' + mine + "/" + list.length + "</span></div>";
       }).join("") + "</section>";
     }
     h += '<section class="card"><header><h2>Resources</h2></header><div class="filters">' + [["lunacy", "Lunacy"], ["thread", "Thread"], ["crates", "Egoshard crates"], ["ideality", "Ideality on banner"], ["pass", "Limbus Pass level"], ["tickets", "Extraction tickets"]].map(function (x) {
       return '<label class="small muted">' + x[1] + '<input class="field num" type="number" inputmode="numeric" id="res-' + x[0] + '" value="' + esc(tr.res[x[0]] == null ? "" : tr.res[x[0]]) + '" data-i="res" data-k="' + x[0] + '"></label>';
     }).join("") + "</div></section>";
     h += '<section class="card"><header><h2>E.G.O</h2></header>' + (tr.egos.length ? '<div class="scroll-x"><table class="plain"><thead><tr><th>E.G.O</th><th>Sinner</th><th>Grade</th><th>Threadspin</th><th></th></tr></thead><tbody>' + tr.egos.map(function (e, ix) {
-      return "<tr><td>" + esc(e.n) + '</td><td style="color:' + sinner(e.sk).c + '">' + esc(sinner(e.sk).n) + "</td><td>" + esc(e.g || "") + '</td><td><select id="ego-ts-' + ix + '" data-i="egoTs" data-ix="' + ix + '" aria-label="Threadspin" style="min-height:36px">' + ["", "I", "II", "III", "IV", "V"].map(function (t) { return "<option" + (e.ts === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></td><td><button class="btn small ghost" data-a="delEgo" data-ix="' + ix + '">Remove</button></td></tr>';
+      return "<tr><td>" + esc(e.n) + '</td><td style="color:' + sinner(e.sk).c + '">' + sbadge(e.sk) + esc(sinner(e.sk).n) + "</td><td>" + esc(e.g || "") + '</td><td><select id="ego-ts-' + ix + '" data-i="egoTs" data-ix="' + ix + '" aria-label="Threadspin" style="min-height:36px">' + ["", "I", "II", "III", "IV", "V"].map(function (t) { return "<option" + (e.ts === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></td><td><button class="btn small ghost" data-a="delEgo" data-ix="' + ix + '">Remove</button></td></tr>';
     }).join("") + "</tbody></table></div>" : '<div class="notice">List the E.G.O you own here.</div>') +
       '<form class="filters" data-f="ego"><input class="field" id="ego-n" placeholder="E.G.O name" aria-label="E.G.O name"><select id="ego-sk" aria-label="Sinner">' + C.SINNERS.map(function (s) { return '<option value="' + s.k + '">' + esc(s.n) + "</option>"; }).join("") + '</select><select id="ego-g" aria-label="Grade"><option>ZAYIN</option><option>TETH</option><option>HE</option><option>WAW</option><option>ALEPH</option></select><button class="btn" type="submit">Add</button></form></section>';
     h += '<section class="card"><header><h2>Notes</h2></header><textarea id="notes" data-i="notes" placeholder="Anything you want to remember" aria-label="Notes">' + esc(tr.notes || "") + "</textarea></section>";
@@ -409,6 +420,12 @@
       '<label class="small muted">Name shown in the top bar<input class="field" id="pref-name" value="' + esc(p.name || "") + '" placeholder="Limbus Hub" data-i="pref" data-k="name"></label>' +
       '<label class="small muted">Sinner on duty<select id="pref-fixed" data-i="prefSinner"><option value="">A different Sinner every day</option>' + C.SINNERS.map(function (s) { return '<option value="' + s.k + '"' + (p.mode === "fixed" && p.fixed === s.k ? " selected" : "") + ">Always " + esc(s.n) + "</option>"; }).join("") + "</select></label>" +
       '<p class="muted small" style="margin:0">On a Sinner’s birthday, that Sinner takes the day.</p></section>';
+    h += '<section class="card"><header><h2>Sinner pictures</h2></header><p class="muted small" style="margin:0">Each Sinner shows a numbered emblem in their colour. To show a picture instead, for example one you saved yourself, choose a file for that Sinner. Pictures stay on this device only; they are not synced and not part of the update.</p>' +
+      C.SINNERS.map(function (s) {
+        return '<div class="row" style="flex-wrap:nowrap;align-items:center"><span style="font-size:1.7rem;line-height:1">' + sbadge(s.k) + '</span><span style="flex:1;color:' + s.c + '">' + esc(s.n) + '</span>' +
+          '<label class="btn small ghost fileb">Choose picture<input type="file" accept="image/*" data-i="sicFile" data-k="' + s.k + '" aria-label="Picture for ' + esc(s.n) + '"></label>' +
+          (SICON[s.k] ? '<button class="btn small ghost" data-a="sicClear" data-k="' + s.k + '">Remove</button>' : "") + "</div>";
+      }).join("") + "</section>";
     h += '<section class="card"><header><h2>Ask for an improvement</h2></header><p class="muted small" style="margin:0">Write what you want changed or added. The daily update reads this list and makes small changes itself; bigger ones it answers here.</p>' +
       '<form data-f="req" class="col" style="gap:8px"><textarea id="req-new" placeholder="For example: add a column for Uptie on the tier list" aria-label="Improvement request"></textarea><button class="btn" type="submit">Send request</button></form>' +
       (reqs.length ? reqs.slice().reverse().map(function (r) { return '<div class="teamcard"><div class="row spread"><span class="small muted">' + esc(fmtDate((r.ts || "").slice(0, 10))) + '</span><span class="kw" style="--c:' + (r.status === "done" ? "var(--good)" : r.status === "declined" ? "var(--bad)" : "var(--warn)") + '">' + esc(r.status || "new") + "</span></div><div>" + esc(r.text) + "</div>" + (r.reply ? '<div class="muted small">' + esc(r.reply) + "</div>" : "") + "</div>"; }).join("") : "") + "</section>";
@@ -434,7 +451,7 @@
     var i = S.byKey[k]; if (!i) return;
     var sn = sinner(i.sk), t = S.tiers[k] || {}, o = S.roster.ids[k];
     var rows = Object.keys(t.by || {}).map(function (key) { var b = t.by[key], s = S.sources[key] || {}; return "<tr><td>" + esc(s.name || key) + "</td><td>" + esc(b.implied ? "not in its ranked half" : b.label) + '</td><td class="num">' + b.score + '</td><td class="num">' + b.w + "</td></tr>"; }).join("");
-    var h = '<div style="--c:' + sn.c + '"><div class="row spread"><span class="who" style="color:' + sn.c + ';font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase">' + esc(sn.n) + ' · <span class="rar">' + rar(i.r) + '</span></span><button class="btn small ghost" data-a="close">Close</button></div>' +
+    var h = '<div style="--c:' + sn.c + '"><div class="row spread"><span class="who" style="color:' + sn.c + ';font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase">' + sbadge(sn.k) + esc(sn.n) + ' · <span class="rar">' + rar(i.r) + '</span></span><button class="btn small ghost" data-a="close">Close</button></div>' +
       "<h2 style=\"color:var(--text);font-size:1.3rem;text-transform:none;letter-spacing:.01em\">" + esc(i.n) + "</h2>" +
       '<div class="row">' + tierBadge(k) + (t.score != null ? '<span class="muted small">Score ' + t.score + " from " + t.n + " list" + (t.n === 1 ? "" : "s") + "</span>" : '<span class="muted small">Not rated by any list yet</span>') + "</div>" +
       '<div class="row">' + i.s.map(function (x, ix) { return '<span class="sinpill" style="--c:' + C.SINS[x] + '"><i class="dot" style="--c:' + C.SINS[x] + '"></i>Skill ' + (ix + 1) + " " + esc(x) + "</span>"; }).join("") + (i.d ? '<span class="sinpill" style="--c:' + C.SINS[i.d] + '"><i class="dot" style="--c:' + C.SINS[i.d] + '"></i>Defense ' + esc(i.d) + "</span>" : "") + "</div>" +
@@ -592,6 +609,7 @@
 
   /* ---------- actions ---------- */
   var A = {
+    sicClear: function (el) { delete SICON[el.getAttribute("data-k")]; lsSet("lcb.sinnericons.v1", SICON); render(); },
     open: function (el) { openId(el.getAttribute("data-k")); },
     close: closeSheet,
     poke: function () { var sk = currentSinner(new Date()), p = C.LINES[sk].poke; var next; do { next = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && next === S.poke); S.poke = next; var l = $("#line"); if (l) l.textContent = "“" + next + "”"; },
@@ -627,6 +645,25 @@
     saveUser("tracker");
   }
   var I = {
+    sicFile: function (el) {
+      var f = el.files && el.files[0], k = el.getAttribute("data-k"); el.value = "";
+      if (!f) return;
+      if (f.size > 12e6) { toast("That picture is too big (12 MB at most)."); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { toast("Could not read that file."); };
+      fr.onload = function () {
+        var im = new Image();
+        im.onerror = function () { toast("That file is not a picture this page can read."); };
+        im.onload = function () {
+          var c = document.createElement("canvas"), n = 128, w = im.naturalWidth || n, h = im.naturalHeight || n, s = Math.min(w, h), x = c.getContext("2d");
+          c.width = c.height = n; x.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, n, n);
+          var url = c.toDataURL("image/webp", 0.85); if (url.indexOf("data:image/webp") !== 0) url = c.toDataURL("image/png");
+          SICON[k] = url; lsSet("lcb.sinnericons.v1", SICON); render(); toast("Picture saved for " + sinner(k).n + ".");
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    },
     q: function (el) { S.q = el.value; syncGo(); },
     f: function (el) { var k = el.getAttribute("data-k"); S.f[k] = k === "rar" ? +el.value : el.value; renderList(); },
     src: function (el) { var k = el.getAttribute("data-k"); S.prefs.off = S.prefs.off || {}; if (el.checked) delete S.prefs.off[k]; else S.prefs.off[k] = true; saveUser("prefs"); rebuild(); render(); },
@@ -715,7 +752,7 @@
   }
   var API = {
     S: S, V: V, A: A, I: I, F: F, C: C, K: K, DEF: DEF, USER_DOCS: USER_DOCS, NAV: NAV, NAV_PHONE: NAV_PHONE, MORE: MORE, HOOKS: HOOKS, SHELL: SHELL,
-    $: $, esc: esc, clone: clone, sinner: sinner, rar: rar, owned: owned, fmtDate: fmtDate, fmtLeft: fmtLeft, toast: toast, uid: uid,
+    $: $, esc: esc, clone: clone, sinner: sinner, sbadge: sbadge, rar: rar, owned: owned, fmtDate: fmtDate, fmtLeft: fmtLeft, toast: toast, uid: uid,
     lsGet: lsGet, lsSet: lsSet, tierBadge: tierBadge, sinDots: sinDots, kwChips: kwChips, idChip: idChip, emptyData: emptyData,
     saveUser: saveUser, render: render, team: team, teamMembers: teamMembers, statsHtml: statsHtml, openId: openId, closeSheet: closeSheet,
     subnav: subnav, addTab: addTab, sectionView: sectionView,

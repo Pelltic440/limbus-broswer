@@ -89,10 +89,10 @@
 
     function castChip(m) {
       var on = !!SC.on[m.id];
-      return '<button class="chip" type="button" data-a="snToggle" data-k="' + esc(m.id) + '" aria-pressed="' + on + '">' + esc(castName(m)) + "</button>";
+      return '<button class="chip" type="button" data-a="snToggle" data-k="' + esc(m.id) + '" aria-pressed="' + on + '">' + (m.kind === "canon" ? api.sbadge(m.key) : "") + esc(castName(m)) + "</button>";
     }
     function castCard(m) {
-      var h = '<div style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;gap:6px"><div class="row" style="justify-content:space-between"><b>' + esc(castName(m)) + ' <span class="muted small">' + (m.kind === "canon" ? "Limbus Company" : "your character") + "</span></b>" +
+      var h = '<div style="border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;gap:6px"><div class="row" style="justify-content:space-between"><b>' + (m.kind === "canon" ? api.sbadge(m.key) : "") + esc(castName(m)) + ' <span class="muted small">' + (m.kind === "canon" ? "Limbus Company" : "your character") + "</span></b>" +
         '<button class="btn small ghost" type="button" data-a="snCastDel" data-k="' + esc(m.id) + '">Remove</button></div>';
       if (m.kind === "canon") {
         var c = canonOf(m.key) || {};
@@ -112,7 +112,7 @@
       h += '<section class="card"><header><h2>1. Cast</h2><span class="muted small">Tap a name to put them in the scene (highlighted = in it).</span></header>';
       if (d.cast.length) h += '<div class="row" role="group" aria-label="Characters in this scene">' + d.cast.map(castChip).join("") + "</div>";
       else h += '<p class="muted" style="margin:0 0 8px">Nobody here yet. Add Limbus Company characters or your own below.</p>';
-      h += '<h3 class="ans-h" style="margin:12px 0 4px">Add from Limbus Company</h3><div class="row">' + canonList().filter(function (x) { return !have[x.key]; }).map(function (x) { return '<button class="chip" type="button" data-a="snCastCanon" data-k="' + esc(x.key) + '" aria-pressed="false">+ ' + esc(x.c.n) + "</button>"; }).join("") + "</div>" +
+      h += '<h3 class="ans-h" style="margin:12px 0 4px">Add from Limbus Company</h3><div class="row">' + canonList().filter(function (x) { return !have[x.key]; }).map(function (x) { return '<button class="chip" type="button" data-a="snCastCanon" data-k="' + esc(x.key) + '" aria-pressed="false">+ ' + api.sbadge(x.key) + esc(x.c.n) + "</button>"; }).join("") + "</div>" +
         '<p class="muted small" style="margin:6px 0 0">Looks, personality and speech come from the notes built into this hub (checked ' + esc(CAN.checked || "") + "). They avoid story spoilers.</p>";
       h += '<div class="row" style="margin-top:10px"><button class="btn" type="button" data-a="snCastNew">' + (SC.adding ? "Cancel" : "Add my own character") + "</button></div>";
       if (SC.adding) h += '<div style="display:grid;gap:6px;margin-top:8px"><input class="field" id="sc-newname" data-i="snNewName" placeholder="Name" value="' + esc(SC.newName) + '" aria-label="New character name"><textarea class="field" id="sc-newtext" data-i="snNewText" rows="5" placeholder="Describe them: age, looks, personality, how they talk, powers, anything the writer must keep right." aria-label="New character description">' + esc(SC.newText) + '</textarea><div class="row"><button class="btn primary" type="button" data-a="snCastSave">Add to cast</button></div></div>';

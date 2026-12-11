@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "sha256": "a0c2ebcdef3220c23e16772d1e727fcbcd81c1dfae28bab8962127bb2e1e19c5",
-  "notes": "New Studio section: an AI that runs on your own PC for chat, scenes and images, with a Limbus helper that reads the hub's own data. Setup inside the browser walks you through it.",
+  "version": "1.3.1",
+  "sha256": "fe7a4ab79c521542fa81912e1882189c26bf192b4852b36630e930b0230dfb9d",
+  "notes": "Every Sinner's name now has a numbered badge beside it, and you can put your own picture on any Sinner under Options. Also includes the 10 December refresh (new Heishou Pack Identity, E.G.O, tier lists, bosses Sancho and Zilu).",
   "minElectron": "45.0.0"
 }

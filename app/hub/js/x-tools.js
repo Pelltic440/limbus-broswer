@@ -99,7 +99,7 @@
         "<h3>Your Identities</h3>" +
         '<label class="check"><input type="checkbox" id="tl-teams" data-i="tlTeams"' + (X.teamsOnly ? " checked" : "") + "><span>Only Identities used in my saved teams</span></label>" +
         (mine.length ? '<div class="stats">' + stat("Not yet at Uptie IV", todo) + stat("Thread needed", thread.toLocaleString()) + stat("Egoshards needed", sk.reduce(function (a, k) { return a + shards[k]; }, 0)) + "</div>" +
-          (sk.length ? '<div class="members">' + C.SINNERS.filter(function (s) { return shards[s.k]; }).map(function (s) { return '<span class="pill" style="--c:' + s.c + '">' + esc(s.n) + " <b class=\"num\">" + shards[s.k] + "</b></span>"; }).join("") + "</div>" : "") +
+          (sk.length ? '<div class="members">' + C.SINNERS.filter(function (s) { return shards[s.k]; }).map(function (s) { return '<span class="pill" style="--c:' + s.c + '">' + api.sbadge(s.k) + esc(s.n) + " <b class=\"num\">" + shards[s.k] + "</b></span>"; }).join("") + "</div>" : "") +
           (unknown ? '<p class="small" style="margin:0">' + unknown + " owned Identit" + (unknown === 1 ? "y has" : "ies have") + ' no Uptie recorded, so they are not counted. Set Uptie on each Identity’s sheet (tap it on the <a href="#ids">Identities</a> page).</p>' : "")
           : '<p class="muted small" style="margin:0">' + (X.teamsOnly ? "No owned Identities in your saved teams yet." : 'Mark the Identities you own on the <a href="#ids">Identities</a> page.') + "</p>") + "</section>";
     }

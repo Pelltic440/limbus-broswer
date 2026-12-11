@@ -116,7 +116,7 @@
         '</div><p class="muted small" style="margin:0">No status picked means any. Two picked means Identities with either.</p>' +
         "<h3>Sinners</h3><div class=\"chips\">" + C.SINNERS.map(function (sn) {
           var st = f.st[sn.k] || "";
-          return '<button class="tri" data-a="fdSin" data-k="' + sn.k + '" data-st="' + st + '" title="Tap to switch: allowed, must be in, left out">' + esc(sn.n) + (st === "must" ? " ✓" : st === "never" ? " ✗" : "") + "</button>";
+          return '<button class="tri" data-a="fdSin" data-k="' + sn.k + '" data-st="' + st + '" title="Tap to switch: allowed, must be in, left out">' + api.sbadge(sn.k) + esc(sn.n) + (st === "must" ? " ✓" : st === "never" ? " ✗" : "") + "</button>";
         }).join("") + '</div><p class="muted small" style="margin:0">Tap a Sinner once to make them a must, twice to leave them out, a third time to reset.</p>' +
         '<div class="filters"><label class="small muted">Team size<select id="fd-size" data-i="fdSet" data-k="size">' + [5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return opt(n, n + " Sinners", f.size); }).join("") + "</select></label>" +
         '<label class="small muted">Lowest rarity<select id="fd-rar" data-i="fdSet" data-k="rar">' + opt(0, "Any", f.rar) + opt(2, "00 and up", f.rar) + opt(3, "000 only", f.rar) + "</select></label>" +
